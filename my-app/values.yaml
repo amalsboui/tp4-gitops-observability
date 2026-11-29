@@ -1,7 +1,7 @@
 replicaCount: 3
 image:
   repository: hophopp/tp4-app
-  tag: v1
+  tag: vtagdoesnotexist
 resources:
   requests: { cpu: 50m, memory: 64Mi }
   limits: { cpu: 200m, memory: 128Mi }
