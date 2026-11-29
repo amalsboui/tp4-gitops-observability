@@ -1,11 +1,18 @@
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
+apiVersion: argoproj.io/v1alpha1
+kind: Application
 metadata:
-  name: {{ .Release.Name }}
+  name: monitoring-config
+  namespace: argocd
 spec:
-  selector:
-    matchLabels:
-      app: {{ .Release.Name }}
-  endpoints:
-    - port: http
-      path: /metrics
+  project: default
+  source:
+    repoURL: https://github.com/amalsboui/tp4-gitops-observability.git
+    targetRevision: main
+    path: monitoring-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

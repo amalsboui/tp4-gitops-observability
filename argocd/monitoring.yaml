@@ -1,11 +1,36 @@
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
+apiVersion: argoproj.io/v1alpha1
+kind: Application
 metadata:
-  name: {{ .Release.Name }}
+  name: monitoring
+  namespace: argocd
 spec:
-  selector:
-    matchLabels:
-      app: {{ .Release.Name }}
-  endpoints:
-    - port: http
-      path: /metrics
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: "94.2.2"
+    helm:
+      releaseName: monitoring
+      valuesObject:
+        defaultRules:
+          create: false
+        kubeEtcd: { enabled: false }
+        kubeScheduler: { enabled: false }
+        kubeControllerManager: { enabled: false }
+        kubeProxy: { enabled: false }
+        prometheus:
+          prometheusSpec:
+            serviceMonitorSelectorNilUsesHelmValues: false
+            ruleSelectorNilUsesHelmValues: false
+        grafana:
+          adminPassword: admin
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

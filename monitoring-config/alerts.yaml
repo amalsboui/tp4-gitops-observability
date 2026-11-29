@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gitops-alerts
+spec:
+  groups:
+    - name: gitops
+      rules:
+        - alert: ArgoAppNotHealthy
+          expr: argocd_app_info{health_status!="Healthy"} == 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "L'application {{ $labels.name }} est {{ $labels.health_status }} depuis plus de 2 minutes"
+        - alert: PodImagePullOrCrash
+          expr: kube_pod_container_status_waiting_reason{reason=~"ErrImagePull|ImagePullBackOff|CrashLoopBackOff"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Le pod {{ $labels.pod }} est bloqué en {{ $labels.reason }}"
