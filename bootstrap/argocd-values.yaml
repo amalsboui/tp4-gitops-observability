@@ -1,0 +1,12 @@
+configs:
+  cm:
+    timeout.reconciliation: 60s
+controller:
+  metrics:
+    enabled: true
+server:
+  metrics:
+    enabled: true
+repoServer:
+  metrics:
+    enabled: true

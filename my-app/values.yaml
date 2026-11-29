@@ -1,0 +1,9 @@
+replicaCount: 2
+image:
+  repository: hophopp/tp4-app
+  tag: v1
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { cpu: 200m, memory: 128Mi }
+service:
+  port: 80
